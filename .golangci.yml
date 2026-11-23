@@ -1,0 +1,39 @@
+version: "2"
+linters:
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - ineffassign
+    - unused
+    - revive
+    - gosec
+    - wrapcheck
+    - contextcheck
+    - gocyclo
+    - misspell
+  settings:
+    gocyclo:
+      min-complexity: 45 # spec validation and layout rendering are long, flat switches
+    errcheck:
+      exclude-functions:
+        - (*github.com/2SSK/demoreel/internal/derr.Error).WithHint
+        - (*github.com/2SSK/demoreel/internal/derr.Error).WithPath
+        - (*github.com/2SSK/demoreel/internal/derr.Error).WithChapter
+        - (*github.com/2SSK/demoreel/internal/derr.Error).WithStep
+        - (*github.com/2SSK/demoreel/internal/derr.Error).WithFile
+        - (*github.com/2SSK/demoreel/internal/derr.Error).Wrap
+    wrapcheck:
+      ignore-package-globs:
+        - github.com/2SSK/demoreel/*
+    gosec:
+      excludes:
+        - G304 # file paths come from the user's own spec and our cache
+        - G204 # subprocesses use resolved tool paths and argument slices
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [gosec, wrapcheck, errcheck]
+formatters:
+  enable:
+    - gofmt

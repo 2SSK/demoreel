@@ -1,0 +1,7 @@
+/bin/
+/dist/
+.demoreel/
+out/
+*.state.json
+state.json
+coverage.out
