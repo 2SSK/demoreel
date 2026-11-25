@@ -1,0 +1,85 @@
+{{define "page"}}<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>{{.DocTitle}}</title>
+<link rel="stylesheet" href="{{.Assets}}/slide.css">
+<style>{{.Tokens}} html,body{width:{{.Width}}px;height:{{.Height}}px}{{.ExtraCSS}}</style>
+</head><body>
+<div id="canvas"{{if .Background}} style="background:{{.Background}}"{{end}}>
+{{if eq .Kind "card"}}{{template "card" .}}
+{{else if eq .Kind "title"}}{{template "title" .}}
+{{else}}<div class="stage">
+  {{if .Kicker}}<div class="kicker" data-t="{{.HeadT}}" data-name="kicker">{{.Kicker}}</div>{{end}}
+  {{if .Heading}}<h1 data-t="{{.HeadT}}" data-name="heading">{{.Heading}}</h1>{{end}}
+  <div class="body body-{{.Kind}}">{{template "body" .}}</div>
+  {{if .Foot}}<div class="foot" data-t="{{.HeadT}}" data-name="foot">{{.Foot}}</div>{{end}}
+</div>{{end}}
+</div>
+<script>window.__demoreelCfg={{.Cfg}};</script>
+<script src="{{.Assets}}/runtime.js"></script>
+<script src="{{.Assets}}/extract.js"></script>
+</body></html>{{end}}
+
+{{define "card"}}<div class="chapter-card"><div data-t="0.1">
+  {{if .CardNumber}}<div class="n">{{.CardNumber}}</div>{{end}}
+  <div class="t">{{.CardTitle}}</div>
+  {{if .CardSubtitle}}<div class="s">{{.CardSubtitle}}</div>{{end}}
+  {{if .Live}}<div class="live"><i></i>LIVE DEMO</div>{{end}}
+</div></div>{{end}}
+
+{{define "title"}}<div class="stage title-stage">
+  {{if .Motif}}<div class="bars">
+    <span style="height:46px;background:var(--c1);animation-delay:.1s"></span>
+    <span style="height:82px;background:var(--accent);animation-delay:.25s"></span>
+    <span style="height:62px;background:var(--c2);animation-delay:.4s"></span>
+    <span style="height:110px;background:var(--c1);animation-delay:.55s"></span>
+    <span style="height:94px;background:var(--accent);animation-delay:.7s"></span>
+  </div>{{end}}
+  {{if .Kicker}}<div class="kicker" data-t="{{.HeadT}}" data-name="kicker">{{.Kicker}}</div>{{end}}
+  <h1 data-t="{{.HeadT2}}" data-name="heading">{{.Heading}}</h1>
+  {{if .Subtitle}}<p class="subtitle" data-t="{{.SubtitleT}}" data-name="subtitle">{{.Subtitle}}</p>{{end}}
+  {{if .Tags}}<div class="tags" data-t="{{.TagsT}}" data-name="tags">{{range .Tags}}<span class="tag">{{.}}</span>{{end}}</div>{{end}}
+  {{if .Foot}}<div class="foot" data-t="{{.HeadT}}">{{.Foot}}</div>{{end}}
+</div>{{end}}
+
+{{define "body"}}
+{{if eq .Kind "bullets"}}<div class="bullets{{if not .HasAside}} wide{{end}}">
+  <ul>{{range $i, $b := .Items}}<li class="{{$b.Style}}" data-t="{{$b.T}}" data-name="bullets[{{$i}}]">{{$b.Text}}</li>{{end}}</ul>
+  {{if .HasAside}}<div class="aside" data-t="{{.AsideT}}" data-name="aside">{{if .AsideImage}}<img src="{{.AsideImage}}" alt="">{{else}}<div class="note">{{.AsideText}}</div>{{end}}</div>{{end}}
+</div>
+{{else if eq .Kind "cards"}}<div class="grid" style="grid-template-columns:repeat({{len .Cards}},1fr);align-items:stretch">
+  {{range $i, $c := .Cards}}<div class="card {{$c.Color}} {{$c.Style}}" data-t="{{$c.T}}" data-name="cards[{{$i}}]">
+    {{if $c.Tag}}<span class="tag">{{$c.Tag}}</span>{{end}}
+    <h2>{{$c.Title}}</h2>
+    {{if $c.Body}}<p>{{$c.Body}}</p>{{end}}
+    {{if $c.Then}}<div class="spacer"></div><div class="then" data-t="{{$c.ThenT}}">{{$c.Then}}</div>{{end}}
+  </div>{{end}}
+</div>
+{{else if eq .Kind "steps"}}<div class="steps" style="grid-template-columns:repeat({{len .Steps}},1fr)">
+  <div class="line"></div>
+  {{range $i, $s := .Steps}}<div class="step {{$s.Style}}" data-t="{{$s.T}}" data-name="steps[{{$i}}]">
+    <div class="step-n">{{$s.N}}</div><h2>{{$s.Title}}</h2>{{if $s.Body}}<p>{{$s.Body}}</p>{{end}}
+  </div>{{end}}
+</div>
+{{else if eq .Kind "stats"}}<div class="stats" style="grid-template-columns:repeat({{len .Stats}},1fr)">
+  {{range $i, $s := .Stats}}<div class="stat {{$s.Style}}" data-t="{{$s.T}}" data-name="stats[{{$i}}]">
+    <div class="big"{{if $s.Count}} data-count="{{$s.Number}}" data-dec="{{$s.Decimals}}" data-prefix="{{$s.Prefix}}" data-suffix="{{$s.Suffix}}" data-count-t="{{$s.T}}"{{end}}>{{$s.Value}}</div>
+    <div class="label">{{$s.Label}}</div>
+    {{if $s.Delta}}<span class="delta">{{$s.Delta}}</span>{{end}}
+  </div>{{end}}
+</div>
+{{else if eq .Kind "code"}}<div class="code" data-t="{{.HeadT}}" data-name="code">
+  {{range .Highlights}}<div class="hl" data-t="{{.T}}" style="top:{{.Top}}px;height:{{.Height}}px"></div>{{end}}
+  {{range .Lines}}<div class="ln"><span class="num">{{.N}}</span><span>{{.Text}}</span></div>{{end}}
+</div>
+{{else if eq .Kind "diagram"}}<div class="diagram">
+  <svg width="{{.DiagramW}}" height="{{.DiagramH}}"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker></defs>
+  {{range .Edges}}<g data-t="{{.T}}"><path class="edge{{if .Flow}} flow{{end}}" d="{{.Path}}" marker-end="url(#arrow)"/>{{if .Label}}<text class="elabel" x="{{.LX}}" y="{{.LY}}" text-anchor="middle">{{.Label}}</text>{{end}}</g>{{end}}
+  </svg>
+  {{range $i, $n := .Nodes}}<div class="node {{$n.Group}} {{$n.Style}}" data-t="{{$n.T}}" data-name="nodes[{{$i}}]" style="left:{{$n.X}}px;top:{{$n.Y}}px;width:{{$n.W}}px;height:{{$n.H}}px">{{$n.Label}}</div>{{end}}
+</div>
+{{else if eq .Kind "image"}}<div class="image">
+  <img class="{{.Fit}}" src="{{.Src}}" alt="" data-t="{{.ImageT}}" data-name="image">
+  {{if .Caption}}<div class="caption" data-t="{{.CaptionT}}" data-name="caption">{{.Caption}}</div>{{end}}
+</div>
+{{else if eq .Kind "html"}}{{.HTML}}
+{{end}}{{end}}
