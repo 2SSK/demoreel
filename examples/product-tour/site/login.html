@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Sign in</title><link rel="stylesheet" href="app.css"></head>
+<body><main><h1>Sign in to Acme Reports</h1>
+<form id="f">
+<p><label>Email <input name="email" data-testid="email" value="sam@example.com"></label></p>
+<p><button class="primary" data-testid="sign-in">Sign in</button></p></form>
+<script>document.getElementById("f").addEventListener("submit", function (e) {
+  e.preventDefault(); document.cookie = "acme_session=demo; path=/"; localStorage.setItem("acme_token", "t"); location.href = "account.html";
+});</script>
+</main></body></html>

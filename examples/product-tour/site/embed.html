@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Embedded chart</title>
+<style>body{margin:0;font:15px Inter,system-ui,sans-serif;color:#0f172a;padding:18px}
+h3{margin:0 0 10px}.bars{display:flex;gap:10px;align-items:flex-end;height:150px}
+.bars span{width:40px;background:#2563eb;border-radius:6px 6px 0 0}
+button{margin-top:14px;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+.note{color:#64748b}</style></head>
+<body>
+<h3>Orders per day</h3>
+<div class="bars"><span style="height:60%"></span><span style="height:75%"></span><span style="height:52%"></span><span style="height:90%"></span><span style="height:70%"></span></div>
+<button type="button" data-testid="embed-toggle">Show as table</button>
+<p class="note" id="state" hidden>Table view: 5 rows</p>
+<script>document.querySelector("[data-testid=embed-toggle]").addEventListener("click", function () { document.getElementById("state").hidden = false; });</script>
+</body></html>

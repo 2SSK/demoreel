@@ -1,0 +1,57 @@
+<!doctype html>
+<!-- Acme Reports: a fictional app used as demoreel's browser test fixture and public example. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acme Reports</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside class="side">
+  <div class="logo"><span></span>Acme Reports</div>
+  <nav aria-label="Main">
+    <a href="#" class="on">Reports</a><a href="#">Dashboards</a><a href="#">Data sources</a><a href="account.html">Account</a>
+  </nav>
+</aside>
+<main>
+  <header class="top">
+    <h1 id="welcome" hidden>Welcome back, Sam</h1>
+    <span class="badge fresh">Fresh data · updated 2 min ago</span>
+    <span class="hidden-label" style="display:none">Refresh</span>
+    <button type="button" class="primary" data-testid="new-report">New report</button>
+  </header>
+
+  <section class="ask" id="ask" hidden>
+    <label for="prompt">What do you want to know?</label>
+    <div class="row">
+      <input id="prompt" data-testid="report-prompt" placeholder="e.g. Revenue by region last quarter" autocomplete="off">
+      <button type="button" class="primary" data-testid="run">Run</button>
+    </div>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <div class="thinking" id="thinking"><i></i><i></i><i></i> Reading your data…</div>
+    <div id="answer" hidden>
+      <h2>Report ready</h2>
+      <p class="muted" id="question"></p>
+      <svg id="chart" viewBox="0 0 640 260" role="img" aria-label="Revenue by region bar chart"></svg>
+      <p class="muted">Every number links to the query that produced it.</p>
+    </div>
+  </section>
+
+  <section class="cards">
+    <article><h3>Weekly revenue</h3><p class="big">$84,210</p><p class="muted">+6.2% vs last week</p></article>
+    <article><h3>Active customers</h3><p class="big">1,942</p><p class="muted">+38 this week</p></article>
+    <article><h3>Open tickets</h3><p class="big">27</p><p class="muted">-9 since Monday</p></article>
+  </section>
+
+  <section class="embed">
+    <h2>Embedded dashboard</h2>
+    <iframe name="dashboard" data-testid="dashboard" src="embed.html" title="Embedded dashboard"></iframe>
+  </section>
+  <footer class="muted">Acme Reports is a fictional product made for demoreel's examples.</footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
