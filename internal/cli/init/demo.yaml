@@ -1,0 +1,51 @@
+# demoreel spec — edit this, then run:  demoreel validate demo.yaml && demoreel build demo.yaml
+# Reference: `demoreel schema`, and the layouts: title, bullets, cards, steps, stats, code, diagram, image, html.
+title: Hello demoreel
+description: A three-chapter example made from one spec file.
+voice: kokoro:af_heart          # try `demoreel voices`; use `--draft` for fast piper builds while iterating
+theme: { accent: "#7c3aed" }
+pronounce:                      # spoken form -> written form (subtitles and speaker notes)
+  "Y A M L": YAML
+
+chapters:
+  - id: intro
+    title: Hello
+    narration: >
+      Hello! This video was made from a single Y A M L file.
+      You write what to show and what to say, and demoreel does the rest.
+    slide:
+      layout: title
+      kicker: Example
+      heading: Hello demoreel
+      subtitle: One spec in, a narrated video out
+      tags: [Video, Slides, Player page]
+
+  - id: why
+    title: Why it helps
+    narration: >
+      Making a demo by hand is slow. You record, re-record, and line up the voice with the screen.
+      With demoreel, the voice sets the pace, waits are shortened for you, and every chapter rebuilds on its own.
+    slide:
+      layout: bullets
+      kicker: Why it helps
+      heading: The exact parts are automatic
+      bullets:
+        - The narration sets each chapter's length
+        - Long waits shrink to about two seconds
+        - Subtitles follow the real audio
+        - Only edited chapters are rebuilt
+
+  - id: outputs
+    title: What you get
+    narration: >
+      You get three things. A video with chapters and subtitles.
+      A slide deck you can edit, with the narration as speaker notes.
+      And a page to share, with a clickable chapter list.
+    slide:
+      layout: cards
+      kicker: What you get
+      heading: One build, three outputs
+      cards:
+        - { tag: MP4, title: Video, body: "Chapters, subtitles, and a voice that sounds human.", then: "Plays anywhere", at: { sentence: 2 } }
+        - { tag: PPTX, title: Slide deck, body: "Editable slides, narration as speaker notes.", then: "Present it live", color: c2, at: { sentence: 3 } }
+        - { tag: HTML, title: Player page, body: "Video with a clickable chapter list.", then: "Share a link", color: c1, at: { sentence: 4 } }
