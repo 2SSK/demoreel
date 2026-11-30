@@ -1,7 +1,7 @@
 # demoreel with ffmpeg, Chromium and the Kokoro voice.
 #   docker build -t demoreel .
 #   docker run --rm -v "$PWD:/work" demoreel build demo.yaml
-FROM golang:1.25-bookworm AS build
+FROM golang:1.26-bookworm AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
