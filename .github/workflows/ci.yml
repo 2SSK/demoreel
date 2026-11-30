@@ -17,6 +17,7 @@ jobs:
           curl -sSLO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx
           curl -sSLO https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json
       - uses: golangci/golangci-lint-action@v8
+        with: { version: v2.15.0 }
       - run: make test
       - run: go test -tags integration ./internal/slides/...
       - run: go test -tags browser ./internal/browser/...

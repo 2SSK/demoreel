@@ -57,27 +57,27 @@ func Capture(ctx context.Context, br *chrome.Browser, t *tools.Tools, htmlPath s
 	for i := range n {
 		if ctx.Err() != nil {
 			_ = pw.CloseWithError(ctx.Err())
-			<-done
+			_ = wait(done) // the capture error is already being returned
 			return res, fmt.Errorf("capture: %w", ctx.Err())
 		}
 		sig, err := seek(page, float64(i)/float64(fps))
 		if err != nil {
 			_ = pw.CloseWithError(err)
-			<-done
+			_ = wait(done) // the capture error is already being returned
 			return res, err
 		}
 		if last == nil || sig != prevSig {
 			last, err = chrome.JPEG(page, 95)
 			if err != nil {
 				_ = pw.CloseWithError(err)
-				<-done
+				_ = wait(done) // the capture error is already being returned
 				return res, err
 			}
 			res.UniqueFrames++
 		}
 		prevSig = sig
 		if _, err := pw.Write(last); err != nil {
-			<-done
+			_ = wait(done) // the capture error is already being returned
 			return res, fmt.Errorf("feed ffmpeg: %w", err)
 		}
 	}
@@ -229,3 +229,6 @@ func SaveFrame(br *chrome.Browser, htmlPath string, w, h int, t float64, out str
 	}
 	return nil
 }
+
+// wait returns ffmpeg's result once it has exited.
+func wait(done <-chan error) error { return <-done }
