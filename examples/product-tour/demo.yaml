@@ -1,0 +1,97 @@
+# A product tour of "Acme Reports", a fictional app that ships with demoreel (examples/product-tour/site).
+#
+#   demoreel serve examples/product-tour/site --port 4180 &      # the app being recorded
+#   demoreel build examples/product-tour/demo.yaml               # add --draft for a fast piper voice
+title: Acme Reports — product tour
+description: Ask a question in plain words, get a chart, and share it. A tour of a fictional app, made with demoreel.
+voice: kokoro:af_heart
+theme: { accent: "#7c3aed" }
+pronounce:
+  "S Q L": SQL
+browser:
+  baseUrl: http://127.0.0.1:4180/
+
+chapters:
+  - id: intro
+    title: Acme Reports
+    narration: >
+      This is Acme Reports. You ask a question in plain words, and you get a chart you can trust.
+      Let's see how it works.
+    slide:
+      layout: title
+      kicker: Product tour
+      heading: Acme Reports
+      subtitle: Answers in plain words, with charts you can trust
+      tags: [Reports, Dashboards, Sharing]
+
+  - id: why
+    title: Why we built it
+    narration: >
+      Why did we build it? Three things kept going wrong.
+      Reports took a day to make. Numbers didn't match between teams.
+      And nobody knew where a chart's numbers came from.
+    slide:
+      layout: cards
+      kicker: Why we built it
+      heading: Three problems with spreadsheets
+      cards:
+        - { title: Reports took a day, body: "Someone exported, pasted and checked by hand.", then: "Now: a few seconds", at: { sentence: 3 } }
+        - { title: Numbers didn't match, body: "Every team kept its own copy.", then: "Now: one source", color: c2, at: { sentence: 4 } }
+        - { title: Charts weren't trusted, body: "Nobody knew where a number came from.", then: "Now: every number links to its query", color: c4, at: { sentence: 5 } }
+
+  - id: ask
+    title: Ask a question
+    card: { subtitle: "Plain words in, a chart out" }
+    narration: >
+      Here's the app. To make a report, click New report and type what you want to know.
+      Acme reads your data and writes the S Q L for you. That takes a few seconds, so we've shortened the wait.
+      And here's the chart, with the question it answers right above it.
+    browser:
+      - goto: index.html?delay=12
+      - waitFor: { text: Welcome back }
+      - click: { testId: new-report }
+      - type: { testId: report-prompt, text: "Revenue by region last quarter", submit: true }
+      - waitFor: { text: Report ready, timeout: 60 }
+      - highlight: { role: img, name: Revenue by region bar chart, seconds: 1.5 }
+      - screenshot: true
+      - pause: 5
+
+  - id: how
+    title: How it works
+    narration: >
+      Behind the scenes, there are four steps. You ask. Acme writes a query. It runs on a copy of your data,
+      so reports never slow down the app. And you get the right kind of chart.
+    slide:
+      layout: steps
+      kicker: How it works
+      heading: From question to chart
+      steps:
+        - { title: Ask, body: "Type a question in plain words.", at: { sentence: 2 } }
+        - { title: Query, body: "Acme writes the SQL for you.", at: { sentence: 3 } }
+        - { title: Run, body: "On a copy, never the live app.", at: { sentence: 4 } }
+        - { title: Chart, body: "The right chart for the answer.", at: { sentence: 5 } }
+
+  - id: embedded
+    title: Embedded dashboards
+    narration: >
+      Dashboards from other tools can live right inside Acme. Scroll down, and switch this one to a table with one click.
+    browser:
+      - goto: index.html
+      - waitFor: { text: Embedded dashboard }
+      - scroll: { to: { testId: dashboard } }
+      - click: { testId: embed-toggle, frame: dashboard }
+      - waitFor: { text: "Table view", frame: dashboard }
+      - pause: 1.5
+
+  - id: results
+    title: Results
+    narration: >
+      Teams using Acme answer most questions on their own, in about two seconds, and save hours every week.
+    slide:
+      layout: stats
+      kicker: Results
+      heading: Faster answers, fewer requests
+      stats:
+        - { value: "92%", label: Questions answered without help }
+        - { value: "1.8s", label: Median time to an answer }
+        - { value: "6h", label: Saved per analyst each week }
