@@ -42,6 +42,7 @@ type Options struct {
 	FreshChapters []string // re-record these browser chapters
 	Draft         bool     // use the fast piper voice instead of the spec's voice
 	OutDir        string   // overrides spec output.dir
+	Jobs          int      // CPU budget: how many cores the build may keep busy (default: half the cores)
 	Logger        *slog.Logger
 	Progress      func(Event)
 }
@@ -134,6 +135,9 @@ type Result struct {
 	Report   *Report
 }
 
+// DefaultJobs is half the CPU cores (at least 1), so a build never takes the whole machine.
+func DefaultJobs() int { return max(1, runtime.NumCPU()/2) }
+
 // New prepares a builder.
 func New(s *spec.Spec, t *tools.Tools, opts Options) *Builder {
 	log := opts.Logger
@@ -145,12 +149,17 @@ func New(s *spec.Spec, t *tools.Tools, opts Options) *Builder {
 		v = spec.Voice{Provider: "piper", Name: spec.DefaultPiperVoice, Speed: v.Speed, SentenceGap: v.SentenceGap,
 			ParagraphGap: v.ParagraphGap, Loudness: v.Loudness}
 	}
-	voicePool := runtime.NumCPU()
+	jobs := opts.Jobs
+	if jobs <= 0 {
+		jobs = DefaultJobs()
+	}
+	LimitCPUs(jobs)
+	voicePool := jobs
 	switch v.Provider {
 	case "kokoro":
-		voicePool = voice.KokoroParallel()
+		voicePool = max(1, jobs/voice.KokoroThreads())
 	case "elevenlabs":
-		voicePool = 4
+		voicePool = 4 // network-bound
 	}
 	root := filepath.Join(s.Dir, ".demoreel")
 	return &Builder{
@@ -164,9 +173,9 @@ func New(s *spec.Spec, t *tools.Tools, opts Options) *Builder {
 		Assets:   filepath.Join(root, "assets"),
 		hooks:    DefaultHooks,
 		voiceSem: make(chan struct{}, voicePool),
-		pageSem:  make(chan struct{}, 4),
+		pageSem:  make(chan struct{}, min(4, max(1, jobs/2))),
 		recSem:   make(chan struct{}, 1),
-		ffSem:    make(chan struct{}, max(1, runtime.NumCPU()-1)),
+		ffSem:    make(chan struct{}, max(1, jobs/tools.EncodeThreads)),
 		keep:     map[string]bool{},
 		visuals:  map[string]Visuals{},
 	}

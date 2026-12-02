@@ -8,6 +8,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/2SSK/demoreel/internal/browser"
+	"github.com/2SSK/demoreel/internal/build"
 	"github.com/2SSK/demoreel/internal/derr"
 	"github.com/2SSK/demoreel/internal/jobs"
 	"github.com/2SSK/demoreel/internal/mcpserver"
@@ -74,6 +75,7 @@ func cmdMCP(g *globals) *cobra.Command {
 Tools: validate_spec, preview_slide, list_layouts, list_voices, build, build_status, cancel_build.`,
 		RunE: func(cmd *cobra.Command, _ []string) error {
 			t := resolveTools()
+			build.LowerPriority() // builds run in this process
 			s := &mcpserver.Server{Tools: t, Jobs: jobs.NewManager(jobs.DefaultDir(), t, g.logger()), Version: Version,
 				Preview: mcpPreview}
 			return s.Run(cmd.Context())

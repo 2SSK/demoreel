@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 
@@ -152,11 +151,8 @@ func (k *Kokoro) Synthesize(ctx context.Context, text string, v spec.Voice, outW
 	return nil
 }
 
-// KokoroThreads is the thread count per Kokoro process; several processes run in parallel.
+// KokoroThreads is the thread count per Kokoro process; the build runs jobs/KokoroThreads processes at once.
 func KokoroThreads() int { return 3 }
-
-// KokoroParallel is how many Kokoro processes to run at once.
-func KokoroParallel() int { return max(1, runtime.NumCPU()/KokoroThreads()) }
 
 // cleanForCLI keeps text from being read as a flag by the CLI.
 func cleanForCLI(s string) string {

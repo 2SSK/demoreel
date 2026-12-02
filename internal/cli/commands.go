@@ -94,6 +94,7 @@ func cmdBuild(g *globals) *cobra.Command {
 			}
 			opts.FreshChapters = fresh
 			opts.Logger = g.logger()
+			build.LowerPriority()
 			p := newProgress(o, len(s.Chapters), opts.Chapter != "")
 			opts.Progress = p.event
 			start := time.Now()
@@ -112,6 +113,7 @@ func cmdBuild(g *globals) *cobra.Command {
 	f.StringSliceVar(&fresh, "fresh-chapter", nil, "re-record these browser chapters")
 	f.BoolVar(&opts.Draft, "draft", false, "use the fast piper voice (for iterating)")
 	f.StringVar(&opts.OutDir, "out", "", "output folder (default: spec output.dir)")
+	f.IntVarP(&opts.Jobs, "jobs", "j", 0, fmt.Sprintf("CPU cores the build may use (default %d, half of them)", build.DefaultJobs()))
 	return c
 }
 
@@ -198,11 +200,11 @@ func (p *progress) finish(res *build.Result, took time.Duration) {
 	sort.Strings(keys)
 	mins := int(res.Total) / 60
 	secs := int(res.Total) % 60
-	p.o.printf("\n%s  %d:%02d · %s · %s · built in %.0f s\n", res.Outputs["mp4"], mins, secs,
+	p.o.printf("\n%s  %d:%02d · %s · %s · built in %.0f s\n", rel(res.Outputs["mp4"]), mins, secs,
 		plural(len(res.Chapters), "chapter"), plural(len(res.Cues), "subtitle"), took.Seconds())
 	for _, k := range keys {
 		if k != "mp4" {
-			p.o.printf("  %s\n", p.o.dim(res.Outputs[k]))
+			p.o.printf("  %s\n", p.o.dim(rel(res.Outputs[k])))
 		}
 	}
 	if len(p.warns) > 0 {
@@ -312,3 +314,16 @@ func cmdCache(g *globals) *cobra.Command {
 func themeCheck(s *spec.Spec) *derr.Error { return slidesCheckTheme(s) }
 
 var _ = context.Background
+
+// rel shows a path relative to the working directory when it is inside it.
+func rel(p string) string {
+	wd, err := os.Getwd()
+	if err != nil {
+		return p
+	}
+	r, err := filepath.Rel(wd, p)
+	if err != nil || strings.HasPrefix(r, "..") {
+		return p
+	}
+	return r
+}
