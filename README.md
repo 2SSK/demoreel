@@ -5,6 +5,11 @@ Turn one spec file into a **narrated demo video**, an **editable slide deck** an
 You (or an AI agent) write *what to show and say*. demoreel does everything that has to be exact: a natural-sounding
 voice, timing, recording the browser, cutting long waits, subtitles, chapters and packaging.
 
+![demoreel: write a spec in nvim, validate, build, and play the narrated video it produced](docs/demo.gif)
+
+<sub>Recorded with demoreel's own CLI: a spec written in nvim, validated, built with the draft voice, and the resulting
+video (shown at 1.8x). The build is sped up in the recording.</sub>
+
 ```
 demo.yaml ──► demoreel build ──► out/demo.mp4       H.264 + AAC, chapter markers, English subtitle track
                                  out/demo.vtt       subtitles for the web
@@ -32,7 +37,7 @@ demoreel init my-demo
 demoreel validate my-demo/demo.yaml
 demoreel preview my-demo/demo.yaml why        # PNG of one slide
 demoreel build my-demo/demo.yaml --draft      # fast voice while iterating
-demoreel build my-demo/demo.yaml              # final voice
+demoreel build my-demo/demo.yaml              # final voice (-j N caps CPU cores; default half)
 demoreel serve my-demo/out                    # open the player (Range support, so the video seeks)
 ```
 
